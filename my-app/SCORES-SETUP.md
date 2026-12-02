@@ -19,7 +19,7 @@ The app opens directly. When a learner finishes an exercise and clicks ดูผ
 
 `202612020001_pretests.sql` is applied to the existing project. For a fresh project, apply the quiz-score migration first, then this pretest migration. Students complete the same three question sets (8, 7, and 10 questions) through **แบบทดสอบก่อนเรียน**. No correct-answer feedback is shown during pretests. Each chapter keeps its first submitted score only; retries cannot replace the baseline.
 
-All three pretests must be successfully stored before the app opens the matching game or regular exercises. Any score, including zero, qualifies. Failed/loading status keeps activities locked and offers retry. Refreshing retrieves completion from Supabase for the same anonymous visitor. Lesson slides remain available. Old quiz scores do not exempt a visitor from pretests.
+All three pretests must be successfully stored before the app opens slideshows, the matching game, or regular exercises. Any score, including zero, qualifies. Failed/loading status keeps activities locked and offers retry. Refreshing retrieves completion from Supabase for the same anonymous visitor. Lesson slides also require all three saved pretests. Old quiz scores do not exempt a visitor from pretests.
 
 Open **Table Editor → pretest_attempts** for baseline scores; **quiz_attempts** stores regular exercise scores. The quiz submission function also enforces the pretest prerequisite on the server. The matching game runs entirely in the browser, so its gate is a UI learning sequence, not an anti-tampering security boundary.
 

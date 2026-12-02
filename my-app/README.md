@@ -17,7 +17,7 @@ Slide completion and custom lesson titles are stored in this browser's local sto
 
 Quiz scores are saved to Supabase through anonymous sessions without a login screen. See [SCORES-SETUP.md](./SCORES-SETUP.md) for setup, viewing scores, and database checks. The previous account records remain preserved and are not used for local lesson progress.
 
-Students must finish and save all three chapter pretests before opening matching games or exercises. Pretests reuse the same 25 questions and preserve each chapter's first score in Supabase. Completion persists for the same browser visitor; no passing score is required.
+Students must finish and save all three chapter pretests before opening slideshows, matching games, or exercises. Pretests reuse the same 25 questions and preserve each chapter's first score in Supabase. Completion persists for the same browser visitor; no passing score is required.
 
 ## Content
 

@@ -94,7 +94,10 @@ export default function App() {
   }, [progress, topics])
   useEffect(() => { if (game || editor) dialog.current?.showModal(); else dialog.current?.close() }, [game, editor])
 
-  const start = i => setGame(levels[i].type === 'slideshow' ? { level: i } : { level: i, question: 0, selected: null, correct: 0, done: false })
+  const start = i => {
+    if (!unlocked) { setTab('learning'); return }
+    setGame(levels[i].type === 'slideshow' ? { level: i } : { level: i, question: 0, selected: null, correct: 0, done: false })
+  }
   const close = () => { setGame(null); setEditor(false) }
   function next() {
     const score = game.correct + Number(game.selected === levels[game.level].questions[game.question].answer)
@@ -125,7 +128,7 @@ export default function App() {
       <header className="topbar"><div className="breadcrumb"><span>เรือนการเรียนรู้</span><span aria-hidden="true">/</span><strong>{activePage.label}</strong></div><span className="xp-pill"><Icon name="star" size={17} /> {thaiNumber(xp)} แต้ม</span></header>
       <main id="main-content" tabIndex={-1}>
         {notice && <p role="status" className="notice">{notice}</p>}
-        {(tab === 'pretest' || (!unlocked && ['questions', 'matching'].includes(tab))) ? <>
+        {(tab === 'pretest' || (!unlocked && ['learning', 'questions', 'matching'].includes(tab))) ? <>
           {tab !== 'pretest' && <p className="notice" role="status">กรุณาทำแบบทดสอบก่อนเรียนให้ครบทั้ง ๓ บทก่อนเริ่มกิจกรรมนี้</p>}
           <PretestPage records={pretests} loading={pretestLoading} error={pretestError} onReload={() => setPretestReload(n => n + 1)} onSaved={pretestSaved} />
         </> : tab === 'questions' ? <QuestionPage /> : tab === 'matching' ? <MatchingGame /> : <>
