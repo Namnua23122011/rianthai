@@ -1,15 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { levels } from './learning'
 import MatchingGame from './MatchingGame'
 import { cardBack } from './matchingCards'
 import { thaiNumber } from './format'
 import SlideLesson from './SlideLesson'
 import QuestionPage from './QuestionPage'
+import PretestPage from './PretestPage'
+import { loadPretests } from './scoreDatabase'
+import { pretestsComplete } from './pretestProgress'
 import { completionTarget, isValidProgress, migrateLegacyProgress, progressStorageKey, topicsStorageKey } from './learningProgress'
 
 const navigation = [
   { id: 'dashboard', label: 'หน้าหลัก', icon: 'home' },
   { id: 'learning', label: 'บทเรียนของฉัน', shortLabel: 'บทเรียน', icon: 'book' },
+  { id: 'pretest', label: 'แบบทดสอบก่อนเรียน', shortLabel: 'ก่อนเรียน', icon: 'edit' },
   { id: 'questions', label: 'แบบฝึกหัด', shortLabel: 'แบบฝึกหัด', icon: 'edit' },
   { id: 'matching', label: 'จับคู่ลายสือไทย', shortLabel: 'เกมจับคู่', icon: 'grid' },
   { id: 'achievements', label: 'เกียรติยศ', icon: 'trophy' },
@@ -55,6 +59,22 @@ export default function App() {
     return saved(topicsStorageKey, legacyTopics.map((topic, i) => i === 2 ? '' : topic), validTopics)
   })
   const [tab, setTab] = useState('dashboard')
+  const [pretests, setPretests] = useState([])
+  const [pretestLoading, setPretestLoading] = useState(true)
+  const [pretestError, setPretestError] = useState(false)
+  const [pretestReload, setPretestReload] = useState(0)
+  const unlocked = !pretestLoading && !pretestError && pretestsComplete(pretests)
+  const pretestSaved = useCallback(record => {
+    setPretests(previous => [...previous.filter(row => row.chapter_id !== record.chapter_id), record])
+  }, [])
+  useEffect(() => {
+    let active = true
+    setPretestLoading(true); setPretestError(false)
+    loadPretests().then(records => { if (active) setPretests(records) })
+      .catch(() => { if (active) setPretestError(true) })
+      .finally(() => { if (active) setPretestLoading(false) })
+    return () => { active = false }
+  }, [pretestReload])
   const [game, setGame] = useState(null)
   const [editor, setEditor] = useState(false)
   const [notice, setNotice] = useState('')
@@ -105,7 +125,10 @@ export default function App() {
       <header className="topbar"><div className="breadcrumb"><span>เรือนการเรียนรู้</span><span aria-hidden="true">/</span><strong>{activePage.label}</strong></div><span className="xp-pill"><Icon name="star" size={17} /> {thaiNumber(xp)} แต้ม</span></header>
       <main id="main-content" tabIndex={-1}>
         {notice && <p role="status" className="notice">{notice}</p>}
-        {tab === 'questions' ? <QuestionPage /> : tab === 'matching' ? <MatchingGame /> : <>
+        {(tab === 'pretest' || (!unlocked && ['questions', 'matching'].includes(tab))) ? <>
+          {tab !== 'pretest' && <p className="notice" role="status">กรุณาทำแบบทดสอบก่อนเรียนให้ครบทั้ง ๓ บทก่อนเริ่มกิจกรรมนี้</p>}
+          <PretestPage records={pretests} loading={pretestLoading} error={pretestError} onReload={() => setPretestReload(n => n + 1)} onSaved={pretestSaved} />
+        </> : tab === 'questions' ? <QuestionPage /> : tab === 'matching' ? <MatchingGame /> : <>
           <div className="page-heading"><div><p className="eyebrow">มรดกอักษร สู่การเรียนรู้วันนี้</p><h1>{tab === 'achievements' ? 'เกียรติยศแห่งการเรียนรู้' : tab === 'learning' ? 'บทเรียนของฉัน' : 'ยินดีต้อนรับสู่เรือนเรียนไทย'}</h1></div><button className="secondary-button" onClick={() => setEditor(true)}><Icon name="edit" size={16} />แก้ไขชื่อบทเรียน</button></div>
 
           {tab === 'dashboard' && <>

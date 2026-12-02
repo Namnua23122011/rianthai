@@ -3,6 +3,9 @@ begin;
 insert into auth.users(id) values ('00000000-0000-4000-8000-000000002501'), ('00000000-0000-4000-8000-000000002502');
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000002501', true);
 set local role authenticated;
+select public.submit_pretest_attempt(gen_random_uuid(), 'thai-preservation', array[1,2,0,3,0,1,2,3]);
+select public.submit_pretest_attempt(gen_random_uuid(), 'thai-consonants', array[1,0,2,1,1,3,1]);
+select public.submit_pretest_attempt(gen_random_uuid(), 'thai-history', array[1,2,2,1,3,2,1,1,2,1]);
 do $$
 declare r public.quiz_attempts;
 begin

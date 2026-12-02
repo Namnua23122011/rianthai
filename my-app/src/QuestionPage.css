@@ -16,4 +16,4 @@
 .question-review h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
 .question-review p { line-height: 1.9; }
 .review-answer { color: #386337; }
-@media (max-width: 720px) { .sidebar nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }.question-actions button { width: 100%; justify-content: center; } }
+@media (max-width: 720px) { .sidebar nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }.question-actions button { width: 100%; justify-content: center; } }

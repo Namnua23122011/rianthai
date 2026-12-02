@@ -24,9 +24,17 @@ async function guestSession() {
 
 export async function saveQuizAttempt(attempt) {
   await guestSession()
-  const { data, error } = await client.rpc('submit_quiz_attempt', {
+  const { data, error } = await client.rpc(attempt.type === 'pretest' ? 'submit_pretest_attempt' : 'submit_quiz_attempt', {
     p_id: attempt.id, p_chapter_id: attempt.chapterId, p_answers: attempt.answers,
   })
+  if (error) throw error
+  return data
+}
+
+export async function loadPretests() {
+  const session = await guestSession()
+  const { data, error } = await client.from('pretest_attempts')
+    .select('id, chapter_id, score, total, created_at').eq('visitor_id', session.user.id)
   if (error) throw error
   return data
 }

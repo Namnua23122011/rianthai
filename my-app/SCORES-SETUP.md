@@ -11,9 +11,33 @@ The app opens directly. When a learner finishes an exercise and clicks ดูผ
 3. Under **Authentication → Sign In / Providers**, enable **Allow anonymous sign-ins** and save. Leave row-level security enabled.
 4. In `.env.local`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Your existing local values already point to this project. Never use a service-role/secret key in browser code.
 5. In VS Code's terminal, run `npm install`, then `npm run dev`. Restart Vite after environment changes.
-6. Open **แบบฝึกหัด**, finish a chapter, and click **ดูผลคะแนน**. Wait for **บันทึกคะแนนแล้ว**. If saving fails, click **ลองบันทึกอีกครั้ง** before leaving or restarting. Pending attempts are held in memory, not an offline queue.
+6. Complete and save all three chapters under **แบบทดสอบก่อนเรียน** first. Then open **แบบฝึกหัด**, finish a chapter, and click **ดูผลคะแนน**. Wait for **บันทึกคะแนนแล้ว**. If saving fails, click **ลองบันทึกอีกครั้ง** before leaving or restarting. Pending attempts are held in memory, not an offline queue.
 
 ## View scores
+
+### Pretests (added 2026-12-02)
+
+`202612020001_pretests.sql` is applied to the existing project. For a fresh project, apply the quiz-score migration first, then this pretest migration. Students complete the same three question sets (8, 7, and 10 questions) through **แบบทดสอบก่อนเรียน**. No correct-answer feedback is shown during pretests. Each chapter keeps its first submitted score only; retries cannot replace the baseline.
+
+All three pretests must be successfully stored before the app opens the matching game or regular exercises. Any score, including zero, qualifies. Failed/loading status keeps activities locked and offers retry. Refreshing retrieves completion from Supabase for the same anonymous visitor. Lesson slides remain available. Old quiz scores do not exempt a visitor from pretests.
+
+Open **Table Editor → pretest_attempts** for baseline scores; **quiz_attempts** stores regular exercise scores. The quiz submission function also enforces the pretest prerequisite on the server. The matching game runs entirely in the browser, so its gate is a UI learning sequence, not an anti-tampering security boundary.
+
+Unsubmitted answers are in memory; changing chapters or leaving the page restarts that unfinished chapter. Clearing browser data creates a different anonymous visitor and requires pretests again. No names or logins are collected.
+
+For per-chapter before/after comparison, run:
+
+```sql
+select p.visitor_id, p.chapter_id, p.score as pretest_score, p.total,
+       max(q.score) as best_test_score, count(q.id) as test_attempts
+from public.pretest_attempts p
+left join public.quiz_attempts q
+  on q.visitor_id = p.visitor_id and q.chapter_id = p.chapter_id
+  and q.created_at >= p.created_at
+group by p.visitor_id, p.chapter_id, p.score, p.total;
+```
+
+Run `supabase/tests/pretests.sql` for rollback-only checks of scoring, first-attempt preservation, invalid answers, server-side prerequisites, and visitor privacy.
 
 In Supabase, open **Table Editor → quiz_attempts**. Each row contains `visitor_id`, `chapter_id`, `answers`, `score`, `total`, and `created_at`. IDs identify browser sessions, not named students. Chapter IDs: `thai-preservation` = chapter 1 (8 questions), `thai-consonants` = chapter 2 (7), `thai-history` = chapter 3 (10).
 
