@@ -15,6 +15,29 @@ The app opens directly. When a learner finishes an exercise and clicks ดูผ
 
 ## View scores
 
+### User IDs and completion counts (added 2026-12-03)
+
+Migration `202612030001_completion_reports.sql` is applied. Existing and future saved attempts automatically appear in three owner-only views. Open Supabase **Table Editor**, select schema **public**, then choose:
+
+- `learner_completions`: anonymous `user_id`, chapter, test type, attempt count, first/latest completion, and best score.
+- `chapter_completion_counts`: unique completed users per chapter and test type.
+- `question_completion_counts`: unique completed users for each question number and test type, including zero counts.
+
+`pretest` means before learning; `test` means regular exercises. Repeating the same chapter never increases its unique-user count. A question counts when the learner submits the full chapter successfully, regardless of correctness. Unfinished chapters are not counted. Existing submissions are included, including any previous QA submissions.
+
+These reports use the existing `visitor_id` as `user_id`; no login or new personal information is collected. IDs represent browser identities, not verified people: shared browsers share an ID, and clearing browser data or using another browser creates another ID. Reports are accessible to project owners/service role only, not other learners.
+
+For a report with Thai column labels, run in **SQL Editor**:
+
+```sql
+select test_type as "ประเภท", chapter_id as "บทเรียน",
+       question_number as "ข้อ", completed_users as "จำนวนผู้ทำสำเร็จ"
+from public.question_completion_counts
+order by test_type, chapter_id, question_number;
+```
+
+Run `supabase/tests/completion_reports.sql` to verify unique counts, repeated attempts, question coverage, and report privacy. Test data is rolled back.
+
 ### Pretests (added 2026-12-02)
 
 `202612020001_pretests.sql` is applied to the existing project. For a fresh project, apply the quiz-score migration first, then this pretest migration. Students complete the same three question sets (8, 7, and 10 questions) through **แบบทดสอบก่อนเรียน**. No correct-answer feedback is shown during pretests. Each chapter keeps its first submitted score only; retries cannot replace the baseline.
